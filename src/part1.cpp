@@ -15,7 +15,7 @@ struct Task {
 
 enum class SchedulingPolicy {
     RMS,
-    DM,
+    DMS,
 };
 
 Task* select_next_task(Task tasks[], int task_count, SchedulingPolicy policy) {
@@ -72,7 +72,7 @@ int main() {
 
     const int task_count = sizeof(tasks) / sizeof(tasks[0]);
     Task* rms_task = select_next_task(tasks, task_count, SchedulingPolicy::RMS);
-    Task* dms_task = select_next_task(tasks, task_count, SchedulingPolicy::DM);
+    Task* dms_task = select_next_task(tasks, task_count, SchedulingPolicy::DMS);
 
     printf("\nPriority RMS task: %s\n", rms_task->id);
     printf("Priority DMS task: %s\n", dms_task->id);
