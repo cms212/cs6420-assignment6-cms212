@@ -1,5 +1,6 @@
 #include <cstdio>
 #include <cstring>
+#include <numeric>
 
 using namespace std;
 
@@ -48,6 +49,62 @@ Task* select_next_task(Task tasks[], int task_count, SchedulingPolicy policy) {
     return selected;
 }
 
+bool scheduler(Task tasks[], int task_count, SchedulingPolicy policy) {
+    const char* policy_name = (policy == SchedulingPolicy::RMS) ? "RMS" : "DMS";
+    int execution_period = 1;
+
+    for (int i = 0; i < task_count; i++) {
+        tasks[i].remaining_time = 0;
+        tasks[i].absolute_deadline = 0;
+        execution_period = lcm(execution_period, tasks[i].period);
+    }
+
+    std::printf("\n%s simulation: 0 to %d\n", policy_name, execution_period);
+
+    for (int time = 0; time <= execution_period; time++) {
+
+        for (int i = 0; i < task_count; i++) {
+            const Task& task = tasks[i];
+            if (task.remaining_time > 0 && time >= task.absolute_deadline) {
+                std::printf("t=%d: task %s missed deadline %d (%d ticks remaining)\n",
+                            time, task.id, task.absolute_deadline, task.remaining_time);
+                std::printf("%s result: FAIL\n", policy_name);
+                return false;
+            }
+        }
+
+        if (time == execution_period) {
+            break;
+        }
+
+        for (int i = 0; i < task_count; i++) {
+            Task& task = tasks[i];
+            if (time % task.period == 0) {
+                task.remaining_time = task.execution_time;
+                task.absolute_deadline = time + task.relative_deadline;
+                std::printf("t=%d: released %s (deadline %d)\n",
+                            time, task.id, task.absolute_deadline);
+            }
+        }
+
+        Task* selected = select_next_task(tasks, task_count, policy);
+        if (selected == nullptr) {
+            std::printf("[%d, %d): idle\n", time, time + 1);
+        } else {
+            selected->remaining_time--;
+            std::printf("[%d, %d): task %s (%d ticks remaining)\n",
+                        time, time + 1, selected->id, selected->remaining_time);
+            if (selected->remaining_time == 0) {
+                std::printf("t=%d: completed %s\n", time + 1, selected->id);
+            }
+        }
+    }
+
+    std::printf("%s result: PASS\nNo task deadlines missed with an execution period of %d ticks\n",
+                policy_name, execution_period);
+    return true;
+}
+
 int main() {
     Task tasks[] = {
         {"A", 2, 10, 10},
@@ -76,6 +133,9 @@ int main() {
 
     printf("\nPriority RMS task: %s\n", rms_task->id);
     printf("Priority DMS task: %s\n", dms_task->id);
+
+    scheduler(tasks, task_count, SchedulingPolicy::RMS);
+    scheduler(tasks, task_count, SchedulingPolicy::DMS);
 
     return 0;
 }
