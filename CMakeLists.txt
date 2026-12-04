@@ -20,7 +20,7 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(Catch2)
 
-add_executable(tester1 test/tester1.cpp ${ALG_CPP})
+add_executable(tester1 test/tester1.cpp src/scheduler.cpp ${ALG_CPP})
 target_link_libraries(tester1 PRIVATE Catch2::Catch2WithMain)
 
 add_executable(tester2 test/tester2.cpp ${ALG_CPP})
