@@ -28,6 +28,6 @@ struct SimulationResult {
 };
 
 Task* select_next_task(Task tasks[], int task_count, SchedulingPolicy policy);
-SimulationResult scheduler(Task tasks[], int task_count, SchedulingPolicy policy);
+SimulationResult scheduler(Task tasks[], int task_count, SchedulingPolicy policy, bool do_print);
 
 #endif

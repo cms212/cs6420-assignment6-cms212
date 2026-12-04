@@ -39,8 +39,8 @@ int main() {
     printf("\nPriority RMS task: %s\n", rms_task->id);
     printf("Priority DMS task: %s\n", dms_task->id);
 
-    scheduler(tasks, task_count, SchedulingPolicy::RMS); //Running tasks through the scheduler with a rate monotonic priority
-    scheduler(tasks, task_count, SchedulingPolicy::DMS); //Running tasks through the scheduler with a deadline monotonic priority
+    scheduler(tasks, task_count, SchedulingPolicy::RMS, true); //Running tasks through the scheduler with a rate monotonic priority
+    scheduler(tasks, task_count, SchedulingPolicy::DMS, true); //Running tasks through the scheduler with a deadline monotonic priority
 
     return 0;
 }

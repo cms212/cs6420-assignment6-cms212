@@ -54,7 +54,7 @@ Scheduler function to simulate CPU ticks. takes in the tasks to be scheduled and
 Returns results of the simultaion whether no tasks failed to complete execution within the schdule period or whether a task 
 failed to complete it's execution by it's relative deadline in the scheduling period.
 */
-SimulationResult scheduler(Task tasks[], int task_count, SchedulingPolicy policy) {
+SimulationResult scheduler(Task tasks[], int task_count, SchedulingPolicy policy, bool do_print) {
     
     const char* policy_name = (policy == SchedulingPolicy::RMS) ? "RMS" : "DMS";//Grabs a string of the schduling poicy being used for output purposes
     int execution_period = 1;//variable to store total execution period of scheduler. Based on least common multiple of all tasks required execution time
@@ -68,7 +68,9 @@ SimulationResult scheduler(Task tasks[], int task_count, SchedulingPolicy policy
 
     }
 
-    printf("\n%s simulation: 0 to %d\n", policy_name, execution_period);
+    if (do_print){
+        printf("\n%s simulation: 0 to %d\n", policy_name, execution_period);
+    }
 
     //Simulated clock. Each increment of variable time is one tick of the "processor"
     for (int time = 0; time <= execution_period; time++) {
@@ -81,8 +83,10 @@ SimulationResult scheduler(Task tasks[], int task_count, SchedulingPolicy policy
             //the tasks relative deadline. This means a failure to complete a tasks execution before its relative deadline
             if (task.remaining_time > 0 && time >= task.absolute_deadline) {
 
-                printf("t=%d: task %s missed deadline %d (%d ticks remaining)\n",  time, task.id, task.absolute_deadline, task.remaining_time);
-                printf("%s result: FAIL\n", policy_name);
+                if(do_print){
+                    printf("t=%d: task %s missed deadline %d (%d ticks remaining)\n",  time, task.id, task.absolute_deadline, task.remaining_time);
+                    printf("%s result: FAIL\n", policy_name);
+                }
 
                 //Return that a task deadline was missed and which tasks it was that was missed at what time
                 return {false, time, task.id};
@@ -101,12 +105,15 @@ SimulationResult scheduler(Task tasks[], int task_count, SchedulingPolicy policy
         for (int i = 0; i < task_count; i++) {
 
             Task& task = tasks[i];
-            
+
             if (time % task.period == 0) {
 
                 task.remaining_time = task.execution_time;
                 task.absolute_deadline = time + task.relative_deadline;
-                printf("t=%d: released %s (deadline %d)\n", time, task.id, task.absolute_deadline);
+
+                if (do_print){
+                    printf("t=%d: released %s (deadline %d)\n", time, task.id, task.absolute_deadline);
+                }
 
             }
 
@@ -118,7 +125,9 @@ SimulationResult scheduler(Task tasks[], int task_count, SchedulingPolicy policy
         //If all tasks are completed and none have yet to be released than the "processor" is idle
         if (selected == nullptr) {
 
-            printf("[%d, %d): idle\n", time, time + 1);
+            if(do_print){
+                printf("[%d, %d): idle\n", time, time + 1);
+            }
 
         }
 
@@ -127,11 +136,16 @@ SimulationResult scheduler(Task tasks[], int task_count, SchedulingPolicy policy
         else {
 
             selected->remaining_time--;
-            printf("[%d, %d): task %s (%d ticks remaining)\n", time, time + 1, selected->id, selected->remaining_time);
+
+            if (do_print){
+                printf("[%d, %d): task %s (%d ticks remaining)\n", time, time + 1, selected->id, selected->remaining_time);
+            }
 
             if (selected->remaining_time == 0) {
 
-                printf("t=%d: completed %s\n", time + 1, selected->id);
+                if (do_print){
+                    printf("t=%d: completed %s\n", time + 1, selected->id);
+                }
 
             }
 
@@ -139,8 +153,10 @@ SimulationResult scheduler(Task tasks[], int task_count, SchedulingPolicy policy
 
     }
 
-    printf("%s result: PASS\nNo task deadlines missed with an execution time of %d\n", policy_name, execution_period);
-
+    if(do_print){
+        printf("%s result: PASS\nNo task deadlines missed with an execution time of %d\n", policy_name, execution_period);
+    }
+    
     //Return true if all tasks were completed by their relative deadlines all throughout the scheduling period
     return {true};
     
